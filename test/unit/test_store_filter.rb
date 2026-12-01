@@ -55,4 +55,21 @@ class TestStore < Minitest::Test
     assert_equal 2, result.size
     assert_equal %w[session.login session.logout].sort, result.keys.sort
   end
+
+  # Since ruby 3.2 there is no Object#=~ anymore, so values like false
+  # or 30 must not reach the regexp match as they are
+  def test_filter_keys_on_text_with_non_string_values
+    store = Store.new
+    store.add_translation Translation.new(name: 'da.session.login',
+                                          text: 'Log ind')
+    store.add_translation Translation.new(name: 'da.session.enabled',
+                                          text: false)
+    store.add_translation Translation.new(name: 'da.session.timeout',
+                                          text: 30)
+    store.add_translation Translation.new(name: 'da.session.logout')
+
+    result = store.filter_keys(text: /Log/)
+
+    assert_equal %w[session.login], result.keys
+  end
 end
