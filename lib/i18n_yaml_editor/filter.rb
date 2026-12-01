@@ -34,7 +34,7 @@ module I18nYamlEditor
     end
 
     def text_filter(options)
-      ->(k) { k.translations.any? { |t| t.text =~ options[:text] } }
+      ->(k) { k.translations.any? { |t| t.text.to_s =~ options[:text] } }
     end
 
     def varinconsistent_filter(options)
